@@ -1,0 +1,29 @@
+{
+ "D": "20261204",
+ "T": "20261207",
+ "U": "20261208",
+ "days": [
+  {
+   "cal_date": "20261204",
+   "is_open": 1
+  },
+  {
+   "cal_date": "20261205",
+   "is_open": 0
+  },
+  {
+   "cal_date": "20261206",
+   "is_open": 0
+  },
+  {
+   "cal_date": "20261207",
+   "is_open": 1
+  },
+  {
+   "cal_date": "20261208",
+   "is_open": 1
+  }
+ ],
+ "exchange": "SSE",
+ "provider": "trade_cal"
+}
