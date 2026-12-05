@@ -1,0 +1,71 @@
+name: DC30 independent exit evidence
+on:
+  workflow_dispatch:
+    inputs:
+      asof:
+        description: Optional cutoff date YYYYMMDD in Asia/Shanghai
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dc30_exit_archive.yml'
+      - 'scripts/dc30_exit_archive.py'
+      - 'scripts/dc30_exit_archive_publish.py'
+  schedule:
+    - cron: '43 14 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: dc30-independent-minute-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository == 'njedu2023-prog/a-share-top3-data' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/dc30_exit_archive.py
+            scripts/dc30_exit_archive_publish.py
+            /data/raw/20??/????????/daily.csv
+            /data/raw/20??/????????/stk_limit.csv
+            /data/raw/20??/????????/stock_basic.csv
+            /data/raw/20??/????????/_meta.json
+          sparse-checkout-cone-mode: false
+      - name: Prepare independent data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B source/scripts/dc30_exit_archive_publish.py bootstrap
+      - uses: actions/checkout@v4
+        with:
+          path: archive
+          ref: dc30-minute-archive
+          persist-credentials: false
+          sparse-checkout: data/dc30_exit_archive
+      - uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/DC30
+          ref: 72cff92c6153a99ab403efb842ab7cd945ccb4d0
+          path: rules
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            src
+      - name: Capture the requested pool
+        id: capture
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+          ASOF: ${{ inputs.asof }}
+        run: |
+          test -n "$TUSHARE_TOKEN"
+          python3 -B source/scripts/dc30_exit_archive.py --raw source/data/raw --out archive/data/dc30_exit_archive --model rules --asof "$ASOF" --main-sha "$(git -C source rev-parse HEAD)"
+      - name: Publish evidence, including any partial coverage
+        if: always() && (steps.capture.outcome == 'success' || steps.capture.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B source/scripts/dc30_exit_archive_publish.py publish
