@@ -13,7 +13,8 @@ on:
       - 'scripts/dc30_exit_archive.py'
       - 'scripts/dc30_exit_archive_publish.py'
   schedule:
-    - cron: '43 14 * * 1-5'
+    # 18:50 Asia/Shanghai. Prepare the verified DC30 pool before the 19:30 ranking.
+    - cron: '50 10 * * 1-5'
 permissions:
   contents: write
 concurrency:
