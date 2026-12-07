@@ -12,6 +12,7 @@ on:
       - '.github/workflows/dc30_exit_archive.yml'
       - 'scripts/dc30_exit_archive.py'
       - 'scripts/dc30_exit_archive_publish.py'
+      - 'ops/dc30-archive-recovery/*'
   schedule:
     # 18:50 Asia/Shanghai. Prepare the verified DC30 pool before the 19:30 ranking.
     - cron: '50 10 * * 1-5'
@@ -33,6 +34,7 @@ jobs:
           sparse-checkout: |
             scripts/dc30_exit_archive.py
             scripts/dc30_exit_archive_publish.py
+            /ops/dc30-archive-recovery/*.json
             /data/raw/20??/????????/daily.csv
             /data/raw/20??/????????/stk_limit.csv
             /data/raw/20??/????????/stock_basic.csv
@@ -48,7 +50,44 @@ jobs:
           ref: dc30-minute-archive
           persist-credentials: false
           sparse-checkout: data/dc30_exit_archive
+      - name: Check dated archive recovery
+        id: recovery
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.asof }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, pathlib, re
+          e = os.environ
+          subject = (e['HEAD_MESSAGE'].splitlines() or [''])[0]
+          cutoff, action = e['REQUESTED'], 'capture'
+          if e['EVENT'] == 'push' and subject.startswith('dc30-archive-recover:'):
+              match = re.fullmatch(r'dc30-archive-recover: ([0-9]{8})', subject)
+              if not match:
+                  raise ValueError('invalid archive recovery date')
+              cutoff = match[1]
+              d = datetime.datetime.strptime(cutoff, '%Y%m%d').date()
+              now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+              if d > now.date() or (d == now.date() and now.hour < 16):
+                  raise ValueError('market session is not complete')
+              marker = pathlib.Path('source/ops/dc30-archive-recovery', cutoff + '.json')
+              if json.loads(marker.read_text()).get('signal_date') != cutoff:
+                  raise ValueError('archive recovery request mismatch')
+              base = pathlib.Path('archive/data/dc30_exit_archive')
+              pool = base / 'pools' / (cutoff + '.json')
+              calendar = base / 'calendar' / (cutoff + '.json')
+              if pool.is_file() and calendar.is_file():
+                  p, c = map(lambda f: json.loads(f.read_text()), (pool, calendar))
+                  if (p.get('D') == c.get('D') == cutoff and p.get('complete') is True
+                          and p.get('unresolved') == [] and p.get('T') == c.get('T')
+                          and p.get('U') == c.get('U') and c.get('provider') == 'trade_cal'):
+                      action = 'already-archived'
+          with open(e['GITHUB_OUTPUT'], 'a') as f:
+              print('action=' + action, 'cutoff=' + cutoff, sep='\n', file=f)
+          PY
       - uses: actions/checkout@v4
+        if: steps.recovery.outputs.action == 'capture'
         with:
           repository: njedu2023-prog/DC30
           ref: 72cff92c6153a99ab403efb842ab7cd945ccb4d0
@@ -59,9 +98,10 @@ jobs:
             src
       - name: Capture the requested pool
         id: capture
+        if: steps.recovery.outputs.action == 'capture'
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-          ASOF: ${{ inputs.asof }}
+          ASOF: ${{ steps.recovery.outputs.cutoff }}
         run: |
           test -n "$TUSHARE_TOKEN"
           python3 -B source/scripts/dc30_exit_archive.py --raw source/data/raw --out archive/data/dc30_exit_archive --model rules --asof "$ASOF" --main-sha "$(git -C source rev-parse HEAD)"
