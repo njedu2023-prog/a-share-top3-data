@@ -1,0 +1,385 @@
+{
+ "D": "20261203",
+ "T": "20261204",
+ "U": "20261207",
+ "codes": [
+  "000545.SZ",
+  "000555.SZ",
+  "000564.SZ",
+  "000668.SZ",
+  "000691.SZ",
+  "000788.SZ",
+  "001223.SZ",
+  "001255.SZ",
+  "001308.SZ",
+  "001322.SZ",
+  "001358.SZ",
+  "002017.SZ",
+  "002037.SZ",
+  "002046.SZ",
+  "002054.SZ",
+  "002058.SZ",
+  "002069.SZ",
+  "002076.SZ",
+  "002093.SZ",
+  "002096.SZ",
+  "002104.SZ",
+  "002131.SZ",
+  "002152.SZ",
+  "002226.SZ",
+  "002232.SZ",
+  "002246.SZ",
+  "002265.SZ",
+  "002268.SZ",
+  "002274.SZ",
+  "002316.SZ",
+  "002383.SZ",
+  "002407.SZ",
+  "002549.SZ",
+  "002783.SZ",
+  "002809.SZ",
+  "002909.SZ",
+  "002915.SZ",
+  "002971.SZ",
+  "003002.SZ",
+  "003017.SZ",
+  "003029.SZ",
+  "003040.SZ",
+  "003042.SZ",
+  "600212.SH",
+  "600328.SH",
+  "600378.SH",
+  "600470.SH",
+  "600500.SH",
+  "600560.SH",
+  "600579.SH",
+  "600722.SH",
+  "600810.SH",
+  "601678.SH",
+  "603029.SH",
+  "603169.SH",
+  "603227.SH",
+  "603738.SH",
+  "603823.SH",
+  "603977.SH",
+  "605198.SH",
+  "605289.SH"
+ ],
+ "complete": false,
+ "earlier_unverified": [],
+ "per_session": {
+  "20261207": {
+   "000545.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "000555.SZ": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "000564.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "000668.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "000691.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "000788.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "001223.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "001255.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "001308.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "001322.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "001358.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "BLOCKED"
+   },
+   "002017.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002037.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "BLOCKED"
+   },
+   "002046.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002054.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002058.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002069.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002076.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002093.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002096.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002104.SZ": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002131.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002152.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002226.SZ": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "BLOCKED"
+   },
+   "002232.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002246.SZ": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "BLOCKED"
+   },
+   "002265.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "BLOCKED"
+   },
+   "002268.SZ": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002274.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002316.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002383.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002407.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002549.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002783.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002809.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002909.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002915.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "002971.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "003002.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "003017.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "003029.SZ": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "003040.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "003042.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600212.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600328.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600378.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600470.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600500.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600560.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600579.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600722.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "600810.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "601678.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "603029.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "603169.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "603227.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "603738.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "603823.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "603977.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "605198.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   },
+   "605289.SH": {
+    "file": true,
+    "known_nonfill": true,
+    "state": "VERIFIED_OPPORTUNITY"
+   }
+  }
+ },
+ "scope": "acquisition only; first observed opportunity can stop further capture, earlier unverified prices stay unknown in settlement",
+ "still_tracking": [
+  "001358.SZ",
+  "002037.SZ",
+  "002265.SZ"
+ ]
+}
