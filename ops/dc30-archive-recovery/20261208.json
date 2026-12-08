@@ -1,0 +1,5 @@
+{
+  "signal_date": "20261208",
+  "reason": "At 20:15 Beijing the open session had verified daily inputs but no evening archive run, pool or dated calendar. The 08:04 scan preceded the 19:11 snapshot.",
+  "original_run_id": null
+}
