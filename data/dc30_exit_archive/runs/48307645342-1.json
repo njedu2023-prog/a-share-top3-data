@@ -1,0 +1,13 @@
+{
+ "as_of": "20261209",
+ "counts": {
+  "cohorts_processed": 1
+ },
+ "main_sha": "b820009b5431a5f27adfb1dfad7e58895630353b",
+ "observed_at": "2026-12-09T21:02:04+08:00",
+ "pool_inputs_incomplete": [],
+ "request_count_today": 15,
+ "research_t_status": "CHECKED",
+ "source": "njedu2023-prog/a-share-top3-data",
+ "status": "ARCHIVE_SCANNED"
+}
