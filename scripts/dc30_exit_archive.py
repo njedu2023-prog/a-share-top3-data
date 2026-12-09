@@ -136,13 +136,35 @@ def anchor_state(p,c,d,first,daily,lim):
     return 'BLOCKED'
 def days_json(ds,d,t,u):
     return dict(D=d,T=t,U=u,exchange='SSE',provider='trade_cal',days=[{'cal_date':k,'is_open':v} for k,v in sorted(ds.items()) if d<=k<=u])
+GRID={f'{i//60:02}:{i%60:02}:00' for i in (*range(571,691),*range(781,901))}
+def research_full(p):
+    if not p.is_file():return False
+    with p.open() as f:return GRID <= {r['trade_time'][-8:] for r in csv.DictReader(f)}
+def capture_t(arch,api,cohorts):
+    # Only after all formal exit requests. This directory never supplies official prices.
+    for t,d,f in sorted(cohorts,reverse=True):
+        coverage=arch/'research_coverage'/(d+'.json')
+        old=fetchj(coverage,{})
+        if old.get('complete') and old.get('codes')==f['codes']:continue
+        def path(c):return arch/'research_t'/t/'minute/1min'/(c+'.csv')
+        def ready(c):return research_full(path(c)) or research_full(path_min(arch,t,c))
+        missing=[c for c in f['codes'] if not ready(c)]
+        ds=day(t).isoformat()
+        for i in range(0,len(missing),CHUNK):
+            if api.stats['requests']>=DAILY_BUDGET-3:break
+            codes=missing[i:i+CHUNK]
+            bars=normalized(api.query('stk_mins',dict(freq='1min',ts_code=','.join(codes),start_date=ds+' 09:30:00',end_date=ds+' 15:00:00'),FIELDS),t,codes)
+            for c,vals in bars.items():store_bars(path(c),vals)
+        gaps=[c for c in f['codes'] if not ready(c)]
+        record=dict(D=d,T=t,codes=f['codes'],missing=gaps,complete=not gaps,expected_minutes=len(GRID))
+        if {k:old.get(k) for k in record}!=record:write(coverage,dict(record,observed_at=stamp()))
 def scan(ns,api,asof):
     arch,raw=ns.out,ns.raw;now=dt.datetime.now(TZ); start='20261101'
     last=(max(day(asof),now.date())+dt.timedelta(days=15)).strftime('%Y%m%d')
     # Full official grid (including holidays); no weekday guesses.
     ds=calendar(api,start,last);opens=sorted(k for k,v in ds.items() if v)
     end=asof if asof!=now.strftime('%Y%m%d') or now.hour>=16 else (now.date()-dt.timedelta(days=1)).strftime('%Y%m%d')
-    incomplete=[];active=[]; counts=collections.Counter()
+    incomplete=[];active=[];research=[]; counts=collections.Counter()
     for j,d in enumerate(opens):
         if not START<=d<=end:continue
         if len(opens)<j+3:raise Stop('FUTURE_CALENDAR_INCOMPLETE')
@@ -158,6 +180,7 @@ def scan(ns,api,asof):
             except (OSError,ValueError,KeyError):incomplete.append(d); continue
         if not f['complete']:incomplete.append(d)
         if u<=end:active.append((u,d,f))
+        if d>="20261207" and t<=end and f["complete"]:research.append((t,d,f))
     # Materialize outstanding requests in chronological order per cohort. Fresh U cohorts first.
     daycache={}
     def dq(sd):
@@ -198,7 +221,11 @@ def scan(ns,api,asof):
             scope='acquisition only; first observed opportunity can stop further capture, earlier unverified prices stay unknown in settlement',
             per_session=attempts,still_tracking=sorted(outstanding))
         write(cp,doc);counts['cohorts_processed']+=1
-    return dict(status='PARTIAL_POOL_INPUTS' if incomplete else 'ARCHIVE_SCANNED',as_of=asof,pool_inputs_incomplete=incomplete,counts=dict(counts))
+    try:
+        capture_t(arch,api,research);research_status='CHECKED'
+    except (Stop,OSError,ValueError,KeyError) as exc:
+        research_status=str(exc) if isinstance(exc,Stop) else type(exc).__name__
+    return dict(research_t_status=research_status,status='PARTIAL_POOL_INPUTS' if incomplete else 'ARCHIVE_SCANNED',as_of=asof,pool_inputs_incomplete=incomplete,counts=dict(counts))
 def main():
     p=argparse.ArgumentParser();p.add_argument('--raw',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--model',type=Path,required=True);p.add_argument('--asof',default='');p.add_argument('--main-sha',required=True);a=p.parse_args()
     sys.path.insert(0,str(a.model/'scripts'));today=dt.datetime.now(TZ).strftime('%Y%m%d');asof=a.asof or today
