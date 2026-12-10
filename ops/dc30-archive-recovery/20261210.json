@@ -1,0 +1,5 @@
+{
+  "signal_date": "20261210",
+  "reason": "No post-close DC30 archive run by 20:15 CST. The 09:08 scan (48445871331) predates the close. Daily data are complete but the December 10 pool, calendar and due exit evidence are pending.",
+  "original_run_id": null
+}
