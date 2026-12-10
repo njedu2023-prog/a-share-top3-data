@@ -41,7 +41,7 @@
   "603983.SH",
   "605338.SH"
  ],
- "complete": false,
+ "complete": true,
  "earlier_unverified": [],
  "per_session": {
   "20261209": {
@@ -230,10 +230,15 @@
     "known_nonfill": false,
     "state": "VERIFIED_OPPORTUNITY"
    }
+  },
+  "20261210": {
+   "000062.SZ": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   }
   }
  },
  "scope": "acquisition only; first observed opportunity can stop further capture, earlier unverified prices stay unknown in settlement",
- "still_tracking": [
-  "000062.SZ"
- ]
+ "still_tracking": []
 }
