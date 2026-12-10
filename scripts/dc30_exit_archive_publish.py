@@ -5,7 +5,7 @@ from pathlib import Path
 REPO='njedu2023-prog/a-share-top3-data'
 BRANCH='dc30-minute-archive'
 # Do not allow file deletes, symlinks, executables or publication on main.
-ALLOWED=re.compile(r'data/dc30_exit_archive/(?:(?:calendar|pools|coverage|research_coverage|budgets)/\d{8}\.json|runs/\d+-\d+\.json|(?:sessions|research_t)/\d{8}/minute/1min/(?:60\d{4}\.SH|00\d{4}\.SZ)\.csv)$')
+ALLOWED=re.compile(r'data/dc30_exit_archive/(?:(?:calendar|window_calendar|pools|coverage|research_coverage|budgets)/\d{8}\.json|runs/\d+-\d+\.json|(?:sessions|research_t)/\d{8}/minute/1min/(?:60\d{4}\.SH|00\d{4}\.SZ)\.csv)$')
 def api(method,route,data=None,ignore_missing=False):
     req=urllib.request.Request('https://api.github.com/repos/'+REPO+'/git/'+route,
             data=None if data is None else json.dumps(data).encode(),method=method,

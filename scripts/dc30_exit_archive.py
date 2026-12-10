@@ -162,8 +162,18 @@ def scan(ns,api,asof):
     arch,raw=ns.out,ns.raw;now=dt.datetime.now(TZ); start='20261101'
     last=(max(day(asof),now.date())+dt.timedelta(days=15)).strftime('%Y%m%d')
     # Full official grid (including holidays); no weekday guesses.
-    ds=calendar(api,start,last);opens=sorted(k for k,v in ds.items() if v)
+    # Reuse the single calendar request. Preserve the original pool/IPO lookback exactly.
+    history_start=(day(asof)-dt.timedelta(days=210)).strftime('%Y%m%d')
+    history=calendar(api,min(history_start,start),last)
+    ds={k:v for k,v in history.items() if k>=start};opens=sorted(k for k,v in ds.items() if v)
     end=asof if asof!=now.strftime('%Y%m%d') or now.hour>=16 else (now.date()-dt.timedelta(days=1)).strftime('%Y%m%d')
+    if asof==end and history.get(asof)==1:
+        path=arch/'window_calendar'/(asof+'.json')
+        sessions=sorted(k for k,v in history.items() if history_start<=k<=asof and v)[-120:]
+        receipt=dict(schema='dc30.window-calendar.v1',D=asof,exchange='SSE',provider='trade_cal',
+                     start=history_start,sessions=sessions)
+        # Independent research evidence. A subsequent provider revision cannot replace it.
+        if not path.exists():write(path,receipt)
     incomplete=[];active=[];research=[]; counts=collections.Counter()
     for j,d in enumerate(opens):
         if not START<=d<=end:continue
