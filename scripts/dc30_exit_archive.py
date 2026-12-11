@@ -116,6 +116,10 @@ def store_bars(p,new):
     if both:
         s=io.StringIO();w=csv.DictWriter(s,fieldnames=FIELDS,lineterminator='\n');w.writeheader();w.writerows(both[k] for k in sorted(both));write(p,s.getvalue().encode())
     return both
+def first_exit_bar(u,session):
+    if session != u:return '09:31:00'
+    return '10:20:00' if u >= '20261214' else '13:02:00'
+
 def anchor_state(p,c,d,first,daily,lim):
     """Conservative acquisition stop, not a fill. Never skip a missing earlier minute."""
     if not daily or not lim:return 'UNKNOWN_DAILY'
@@ -208,7 +212,7 @@ def scan(ns,api,asof):
             data=dq(sd);toprec={};retry=set()
             for c in sorted(outstanding):
                 p=path_min(arch,sd,c)
-                q=anchor_state(p,c,sd,'13:02:00' if sd==u else '09:31:00',data.get('daily',{}).get(c),data.get('stk_limit',{}).get(c))
+                q=anchor_state(p,c,sd,first_exit_bar(u,sd),data.get('daily',{}).get(c),data.get('stk_limit',{}).get(c))
                 if (not p.exists() or q=='MISSING_MINUTES') and (sd,c) not in attempted:retry.add(c)
             for g in range(0,len(retry),CHUNK):
                 codes=sorted(retry)[g:g+CHUNK];attempted.update((sd,c) for c in codes)
@@ -217,7 +221,7 @@ def scan(ns,api,asof):
                 for c,vals in bars.items():store_bars(path_min(arch,sd,c),vals)
             for c in sorted(outstanding):
                 p=path_min(arch,sd,c)
-                q=anchor_state(p,c,sd,'13:02:00' if sd==u else '09:31:00',data.get('daily',{}).get(c),data.get('stk_limit',{}).get(c))
+                q=anchor_state(p,c,sd,first_exit_bar(u,sd),data.get('daily',{}).get(c),data.get('stk_limit',{}).get(c))
                 e=tickets.get('daily',{}).get(c) or {};cap=tickets.get('stk_limit',{}).get(c) or {}
                 nofill=(num(e.get('vol'))==0 and num(e.get('amount'))==0) or (num(e.get('vol')) is not None and num(e['vol'])>0 and num(e.get('open')) is not None and num(e['open'])==num(cap.get('up_limit')))
                 if not nofill and q not in ('BLOCKED','VERIFIED_OPPORTUNITY'):unknown_history.add(c)
