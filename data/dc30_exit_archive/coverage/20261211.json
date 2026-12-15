@@ -43,232 +43,198 @@
   "605378.SH"
  ],
  "complete": false,
- "earlier_unverified": [
-  "000409.SZ",
-  "000521.SZ",
-  "000525.SZ",
-  "000759.SZ",
-  "001219.SZ",
-  "001221.SZ",
-  "001230.SZ",
-  "001338.SZ",
-  "002045.SZ",
-  "002099.SZ",
-  "002162.SZ",
-  "002191.SZ",
-  "002599.SZ",
-  "002623.SZ",
-  "003032.SZ",
-  "003039.SZ",
-  "600127.SH",
-  "600149.SH",
-  "600356.SH",
-  "600396.SH",
-  "600467.SH",
-  "600682.SH",
-  "600706.SH",
-  "601086.SH",
-  "603091.SH",
-  "603103.SH",
-  "603112.SH",
-  "603696.SH",
-  "603755.SH",
-  "603991.SH",
-  "605011.SH",
-  "605258.SH",
-  "605378.SH"
- ],
+ "earlier_unverified": [],
  "per_session": {
   "20261215": {
    "000409.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "BLOCKED"
    },
    "000521.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "BLOCKED"
    },
    "000525.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "BLOCKED"
    },
    "000759.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "000818.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": true,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "001219.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "001221.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "001230.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "001338.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002045.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002099.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002162.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002191.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002432.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": true,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002599.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "002623.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "003032.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "003039.SZ": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600126.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": true,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600127.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600149.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600356.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600396.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600467.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600571.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": true,
-    "state": "UNKNOWN_DAILY"
+    "state": "BLOCKED"
    },
    "600682.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600706.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "600719.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": true,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "601086.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "603091.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "603103.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "603112.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "603696.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "603755.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "603991.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "605011.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "605258.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    },
    "605378.SH": {
-    "file": false,
+    "file": true,
     "known_nonfill": false,
-    "state": "UNKNOWN_DAILY"
+    "state": "VERIFIED_OPPORTUNITY"
    }
   }
  },
@@ -276,36 +242,6 @@
  "still_tracking": [
   "000409.SZ",
   "000521.SZ",
-  "000525.SZ",
-  "000759.SZ",
-  "001219.SZ",
-  "001221.SZ",
-  "001230.SZ",
-  "001338.SZ",
-  "002045.SZ",
-  "002099.SZ",
-  "002162.SZ",
-  "002191.SZ",
-  "002599.SZ",
-  "002623.SZ",
-  "003032.SZ",
-  "003039.SZ",
-  "600127.SH",
-  "600149.SH",
-  "600356.SH",
-  "600396.SH",
-  "600467.SH",
-  "600682.SH",
-  "600706.SH",
-  "601086.SH",
-  "603091.SH",
-  "603103.SH",
-  "603112.SH",
-  "603696.SH",
-  "603755.SH",
-  "603991.SH",
-  "605011.SH",
-  "605258.SH",
-  "605378.SH"
+  "000525.SZ"
  ]
 }
