@@ -308,17 +308,85 @@ def trigger_or_attach(
     raise ChainError(f"{label}: dispatch succeeded but no run found")
 
 
+def top10_daily_successes(repo: str, workflow: str, token: str, cutoff: dt.datetime) -> List[Dict[str, Any]]:
+    """Read every successful candidate; incomplete pagination cannot permit dispatch."""
+    result: List[Dict[str, Any]] = []
+    query = urllib.parse.urlencode({"branch": BRANCH, "status": "success", "created": ">=" + iso(cutoff), "per_page": 100})
+    for page in range(1, 11):
+        payload = gh(f"/repos/{repo}/actions/workflows/{urllib.parse.quote(workflow)}/runs?{query}&page={page}", token)
+        runs = payload["workflow_runs"]
+        if not isinstance(runs, list) or not isinstance(payload.get("total_count"), int):
+            raise ChainError("invalid success inventory; refusing duplicate dispatch")
+        result.extend(runs)
+        if len(result) >= payload["total_count"]:
+            if len(result) != payload["total_count"] or len({r["id"] for r in result}) != len(result):
+                raise ChainError("changed success inventory; refusing duplicate dispatch")
+            if any(r.get("status") != "completed" or r.get("conclusion") != "success" or parse_time(r["created_at"]) < cutoff for r in result):
+                raise ChainError("invalid success identity; refusing duplicate dispatch")
+            return result
+        if len(runs) != 100:
+            break
+    raise ChainError("incomplete success inventory; refusing duplicate dispatch")
+
+
+def completed_top10_stage(repo: str, workflow: str, token: str, trade_date: str, cutoff: dt.datetime) -> Optional[Dict[str, Any]]:
+    runs = top10_daily_successes(repo, workflow, token, cutoff)
+    if not runs:
+        return None
+    # Bind both the target and fallback evidence to one immutable repository head.
+    head = gh(f"/repos/{repo}/branches/{BRANCH}", token)["commit"]["sha"]
+    if not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ChainError("invalid output revision; refusing duplicate dispatch")
+
+    def read_csv(day: str) -> Tuple[str, List[Dict[str, str]]]:
+        text = get_text(f"https://raw.githubusercontent.com/{repo}/{head}/outputs/decisio/pred_decisio_{day}.csv")
+        return text, list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+
+    def identity(rows: List[Dict[str, str]]) -> Tuple[str, str]:
+        if not rows or any(None in r or None in r.values() for r in rows):
+            raise ChainError("incomplete Top10 CSV; refusing duplicate dispatch")
+        identities = {(r.get("trade_date", ""), r.get("run_id", "")) for r in rows}
+        if len(identities) != 1:
+            raise ChainError("mixed Top10 dates or runs; refusing duplicate dispatch")
+        day, run_id = identities.pop()
+        if not re.fullmatch(r"[0-9]{8}", day) or not run_id.isdigit():
+            raise ChainError("invalid Top10 identity; refusing duplicate dispatch")
+        dt.datetime.strptime(day, "%Y%m%d")
+        return day, run_id
+
+    try:
+        _, rows = read_csv(trade_date)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise
+        # A late prior-day success is not today's success. Absence alone is never
+        # enough: require matching latest AND dated bytes binding every candidate.
+        latest, rows = read_csv("latest")
+        old_day, old_run_id = identity(rows)
+        if old_day >= trade_date or {str(r["id"]) for r in runs} != {old_run_id}:
+            raise ChainError("successful Top10 has unknown or same-day output; refusing duplicate dispatch")
+        dated, _ = read_csv(old_day)
+        if dated != latest:
+            raise ChainError("older Top10 evidence disagrees; refusing duplicate dispatch")
+        log(f"[dedupe] successful Top10 run {old_run_id} belongs to {old_day}, not {trade_date}; continue today's chain")
+        return None
+    day, run_id = identity(rows)
+    matches = [r for r in runs if str(r["id"]) == run_id]
+    if day != trade_date or len(matches) != 1:
+        raise ChainError("successful Top10 has unverified exact-D output; refusing duplicate dispatch")
+    log(f"[dedupe] reuse {workflow} success {matches[0]['html_url']}")
+    return matches[0]
+
+
 def completed_daily_stage(repo: str, workflow: str, token: str, trade_date: str) -> Optional[Dict[str, Any]]:
-    """Reuse an after-close success only when its exact-D published output exists."""
+    """Reuse a success by its published signal date, never by execution date alone."""
     cutoff = dt.datetime.strptime(trade_date, "%Y%m%d").replace(hour=15, tzinfo=TZ).astimezone(dt.timezone.utc)
+    if workflow == TOP10_WF:
+        return completed_top10_stage(repo, workflow, token, trade_date, cutoff)
     run = recent_success(repo, workflow, token, cutoff)
     if not run:
         return None
-    if workflow == TOP10_WF:
-        text = get_text(raw_url(repo, f"outputs/decisio/pred_decisio_{trade_date}.csv"))
-        rows = list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
-        valid = bool(rows) and all(row.get("trade_date") == trade_date and str(row.get("run_id")) == str(run["id"]) for row in rows)
-    elif workflow == DECISION_WF:
+    if workflow == DECISION_WF:
         valid, _ = decision_dashboard_data_status(trade_date)
         valid = valid and bool(decision_report_for_signal(trade_date))
     else:
