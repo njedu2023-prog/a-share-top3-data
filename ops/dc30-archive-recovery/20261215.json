@@ -1,0 +1,5 @@
+{
+  "signal_date": "20261215",
+  "reason": "Run 49493065119 captured partial evidence at 16:00 CST and failed with PARTIAL_POOL_INPUTS. Its checkout predates the daily snapshot published at 19:13. Current main has verified daily, limit and stock data; the dated pool is still missing.",
+  "original_run_id": 49493065119
+}
