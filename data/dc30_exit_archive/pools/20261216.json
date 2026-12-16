@@ -1,0 +1,48 @@
+{
+ "D": "20261216",
+ "T": "20261217",
+ "U": "20261218",
+ "captured_at": "2026-12-16T20:21:52+08:00",
+ "codes": [
+  "000068.SZ",
+  "000546.SZ",
+  "000586.SZ",
+  "000676.SZ",
+  "000818.SZ",
+  "002009.SZ",
+  "002045.SZ",
+  "002212.SZ",
+  "002467.SZ",
+  "002472.SZ",
+  "002641.SZ",
+  "002692.SZ",
+  "002979.SZ",
+  "600103.SH",
+  "600592.SH",
+  "600793.SH",
+  "601777.SH",
+  "601908.SH",
+  "603040.SH",
+  "603098.SH",
+  "603196.SH",
+  "603399.SH",
+  "603728.SH",
+  "603933.SH"
+ ],
+ "complete": true,
+ "input_hashes": {
+  "20261215": {
+   "daily": "f66672c109c9c7d9ff56b28dd99dba462e1fd0f8896d5f2793bf0e935677942f",
+   "stk_limit": "11fefb0caec31060080daf44adae53a15fd274cbeeeab10604ea08a84223976a"
+  },
+  "20261216": {
+   "daily": "6b4da209ee118bd07b7c9b4a462e7bef69d1e5e7c7194cddc1a126f86cfb861c",
+   "stk_limit": "ccc2e785b4e951924a021309d01014b60b598c227edd1e271901fd9c004d2855",
+   "stock_basic": "bc07ad3eb92afd2aff1f38f910ab73fcc2a5c6e54de70a3c3c84317cfc2fc1f3"
+  }
+ },
+ "rule_commit": "72cff92c6153a99ab403efb842ab7cd945ccb4d0",
+ "source_main_sha": "542899d9e3f4a633b373bdcdf3c0e71fbe214c87",
+ "timing": "PRE_ENTRY",
+ "unresolved": []
+}
