@@ -41,9 +41,6 @@ jobs:
     concurrency:
       group: dc30-independent-minute-archive
       cancel-in-progress: false
-    outputs:
-      action: ${{ steps.recovery.outputs.action }}
-      cutoff: ${{ steps.recovery.outputs.cutoff }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -103,49 +100,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B source/scripts/dc30_exit_archive_publish.py publish
 
-      - name: Check published D evidence before automatic handoff
+      - name: Confirm published D evidence for the DC30 reader
         if: steps.capture.outcome == 'success' && (github.event_name == 'workflow_run' || github.event_name == 'schedule')
         env:
           ASOF: ${{ steps.recovery.outputs.cutoff }}
         run: python3 -B source/scripts/dc30_schedule.py verify
-
-  handoff:
-    needs: archive
-    if: >-
-      needs.archive.outputs.action == 'verify' ||
-      (needs.archive.outputs.action == 'capture' &&
-       (github.event_name == 'workflow_run' || github.event_name == 'schedule'))
-    permissions: {}
-    runs-on: ubuntu-latest
-    timeout-minutes: 46
-    env:
-      SIGNAL_DATE: ${{ needs.archive.outputs.cutoff }}
-      VERIFY_ONLY: ${{ needs.archive.outputs.action == 'verify' }}
-    steps:
-      - name: Wait outside both production locks until 19:30 Beijing
-        if: env.VERIFY_ONLY != 'true'
-        run: |
-          python3 - <<'PY'
-          import datetime as dt, os, time
-          from zoneinfo import ZoneInfo
-          tz = ZoneInfo('Asia/Shanghai')
-          due = dt.datetime.strptime(os.environ['SIGNAL_DATE']+'1930','%Y%m%d%H%M').replace(tzinfo=tz)
-          delay = (due - dt.datetime.now(tz)).total_seconds()
-          if delay > 2400:
-              raise SystemExit('Unexpected early handoff')
-          if delay > 0:
-              time.sleep(delay)
-          PY
-      - name: Dispatch only the dated DC30 workflow on main
-        env:
-          GH_TOKEN: ${{ secrets.DC30_DISPATCH_TOKEN || secrets.ORCHESTRATOR_TOKEN }}
-        run: |
-          set -euo pipefail
-          [[ "$SIGNAL_DATE" =~ ^[0-9]{8}$ ]]
-          if [[ -z "$GH_TOKEN" ]]; then
-            echo '::error::Need DC30 Actions write access for handoff. Independent schedule remains enabled.'
-            exit 1
-          fi
-          gh api --method POST repos/njedu2023-prog/DC30/actions/workflows/cascade.yml/dispatches \
-            -f ref=main -f "inputs[signal_date]=$SIGNAL_DATE" -f "inputs[verify_only]=$VERIFY_ONLY"
-          echo "DC30 dispatch accepted for $SIGNAL_DATE (verify_only=$VERIFY_ONLY)"
