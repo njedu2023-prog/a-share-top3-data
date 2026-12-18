@@ -6,32 +6,55 @@ on:
         description: Optional cutoff date YYYYMMDD in Asia/Shanghai
         required: false
         default: ''
+  workflow_run:
+    workflows: ["Daily Data Fetch"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - '.github/workflows/dc30_exit_archive.yml'
       - 'scripts/dc30_exit_archive.py'
+      - 'scripts/dc30_schedule.py'
+      - 'tests/test_dc30_schedule.py'
       - 'scripts/dc30_exit_archive_publish.py'
       - 'ops/dc30-archive-recovery/*'
   schedule:
-    # 18:50 Asia/Shanghai. Prepare the verified DC30 pool before the 19:30 ranking.
-    - cron: '50 10 * * 1-5'
+    # Daily Data Fetch completion is the primary trigger. Never request D before 18:50.
+    - cron: '50 18 * * 1-5'
+      timezone: 'Asia/Shanghai'
+    - cron: '23,48 19 * * 1-5'
+      timezone: 'Asia/Shanghai'
 permissions:
-  contents: write
-concurrency:
-  group: dc30-independent-minute-archive
-  cancel-in-progress: false
+  contents: read
 jobs:
   archive:
-    if: github.repository == 'njedu2023-prog/a-share-top3-data' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'njedu2023-prog/a-share-top3-data' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
+    permissions:
+      contents: write
+    concurrency:
+      group: dc30-independent-minute-archive
+      cancel-in-progress: false
+    outputs:
+      action: ${{ steps.recovery.outputs.action }}
+      cutoff: ${{ steps.recovery.outputs.cutoff }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           path: source
           persist-credentials: false
           sparse-checkout: |
+            scripts/dc30_schedule.py
+            tests/test_dc30_schedule.py
             scripts/dc30_exit_archive.py
             scripts/dc30_exit_archive_publish.py
             /ops/dc30-archive-recovery/*.json
@@ -40,10 +63,8 @@ jobs:
             /data/raw/20??/????????/stock_basic.csv
             /data/raw/20??/????????/_meta.json
           sparse-checkout-cone-mode: false
-      - name: Prepare independent data branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -B source/scripts/dc30_exit_archive_publish.py bootstrap
+      - name: Exercise clock, duplicate and recovery guards without provider credentials
+        run: PYTHONPATH=source/scripts python3 -B -m unittest discover -s source/tests -p 'test_dc30_schedule.py' -b
       - uses: actions/checkout@v4
         with:
           path: archive
@@ -56,36 +77,7 @@ jobs:
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
           EVENT: ${{ github.event_name }}
           REQUESTED: ${{ inputs.asof }}
-        run: |
-          python3 - <<'PY'
-          import datetime, json, os, pathlib, re
-          e = os.environ
-          subject = (e['HEAD_MESSAGE'].splitlines() or [''])[0]
-          cutoff, action = e['REQUESTED'], 'capture'
-          if e['EVENT'] == 'push' and subject.startswith('dc30-archive-recover:'):
-              match = re.fullmatch(r'dc30-archive-recover: ([0-9]{8})', subject)
-              if not match:
-                  raise ValueError('invalid archive recovery date')
-              cutoff = match[1]
-              d = datetime.datetime.strptime(cutoff, '%Y%m%d').date()
-              now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
-              if d > now.date() or (d == now.date() and now.hour < 16):
-                  raise ValueError('market session is not complete')
-              marker = pathlib.Path('source/ops/dc30-archive-recovery', cutoff + '.json')
-              if json.loads(marker.read_text()).get('signal_date') != cutoff:
-                  raise ValueError('archive recovery request mismatch')
-              base = pathlib.Path('archive/data/dc30_exit_archive')
-              pool = base / 'pools' / (cutoff + '.json')
-              calendar = base / 'calendar' / (cutoff + '.json')
-              if pool.is_file() and calendar.is_file():
-                  p, c = map(lambda f: json.loads(f.read_text()), (pool, calendar))
-                  if (p.get('D') == c.get('D') == cutoff and p.get('complete') is True
-                          and p.get('unresolved') == [] and p.get('T') == c.get('T')
-                          and p.get('U') == c.get('U') and c.get('provider') == 'trade_cal'):
-                      action = 'already-archived'
-          with open(e['GITHUB_OUTPUT'], 'a') as f:
-              print('action=' + action, 'cutoff=' + cutoff, sep='\n', file=f)
-          PY
+        run: python3 -B source/scripts/dc30_schedule.py plan
       - uses: actions/checkout@v4
         if: steps.recovery.outputs.action == 'capture'
         with:
@@ -110,3 +102,50 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B source/scripts/dc30_exit_archive_publish.py publish
+
+      - name: Check published D evidence before automatic handoff
+        if: steps.capture.outcome == 'success' && (github.event_name == 'workflow_run' || github.event_name == 'schedule')
+        env:
+          ASOF: ${{ steps.recovery.outputs.cutoff }}
+        run: python3 -B source/scripts/dc30_schedule.py verify
+
+  handoff:
+    needs: archive
+    if: >-
+      needs.archive.outputs.action == 'verify' ||
+      (needs.archive.outputs.action == 'capture' &&
+       (github.event_name == 'workflow_run' || github.event_name == 'schedule'))
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 46
+    env:
+      SIGNAL_DATE: ${{ needs.archive.outputs.cutoff }}
+      VERIFY_ONLY: ${{ needs.archive.outputs.action == 'verify' }}
+    steps:
+      - name: Wait outside both production locks until 19:30 Beijing
+        if: env.VERIFY_ONLY != 'true'
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, os, time
+          from zoneinfo import ZoneInfo
+          tz = ZoneInfo('Asia/Shanghai')
+          due = dt.datetime.strptime(os.environ['SIGNAL_DATE']+'1930','%Y%m%d%H%M').replace(tzinfo=tz)
+          delay = (due - dt.datetime.now(tz)).total_seconds()
+          if delay > 2400:
+              raise SystemExit('Unexpected early handoff')
+          if delay > 0:
+              time.sleep(delay)
+          PY
+      - name: Dispatch only the dated DC30 workflow on main
+        env:
+          GH_TOKEN: ${{ secrets.DC30_DISPATCH_TOKEN || secrets.ORCHESTRATOR_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$SIGNAL_DATE" =~ ^[0-9]{8}$ ]]
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::Need DC30 Actions write access for handoff. Independent schedule remains enabled.'
+            exit 1
+          fi
+          gh api --method POST repos/njedu2023-prog/DC30/actions/workflows/cascade.yml/dispatches \
+            -f ref=main -f "inputs[signal_date]=$SIGNAL_DATE" -f "inputs[verify_only]=$VERIFY_ONLY"
+          echo "DC30 dispatch accepted for $SIGNAL_DATE (verify_only=$VERIFY_ONLY)"
