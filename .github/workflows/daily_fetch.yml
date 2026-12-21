@@ -9,11 +9,22 @@ on:
         default: ""
 
   schedule:
-    # 周一到周五：北京时间 17:00 / 17:30 / 18:00
-    # GitHub cron 使用 UTC（北京时间 = UTC+8）
-    - cron: "0 9 * * 1-5"   # UTC 09:00 = 北京 17:00
-    - cron: "30 9 * * 1-5"  # UTC 09:30 = 北京 17:30
-    - cron: "0 10 * * 1-5"  # UTC 10:00 = 北京 18:00
+    # Beijing 17:07 / 17:32 / 18:07. Explicit weekday guards late deliveries.
+    - cron: "7 9 * * 1"
+    - cron: "32 9 * * 1"
+    - cron: "7 10 * * 1"
+    - cron: "7 9 * * 2"
+    - cron: "32 9 * * 2"
+    - cron: "7 10 * * 2"
+    - cron: "7 9 * * 3"
+    - cron: "32 9 * * 3"
+    - cron: "7 10 * * 3"
+    - cron: "7 9 * * 4"
+    - cron: "32 9 * * 4"
+    - cron: "7 10 * * 4"
+    - cron: "7 9 * * 5"
+    - cron: "32 9 * * 5"
+    - cron: "7 10 * * 5"
 
 permissions:
   contents: write
@@ -27,12 +38,14 @@ concurrency:
 
 jobs:
   fetch:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
+          ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: true
           fetch-depth: 0
@@ -59,7 +72,7 @@ jobs:
           fi
           echo "TUSHARE_TOKEN is configured."
 
-      - name: Fetch snapshots
+      - name: Stage and validate the exact trading session
         env:
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
           ENABLE_DRAGON_TIGER: "0"
@@ -68,17 +81,8 @@ jobs:
           MINUTE_FREQ: "1min"
           MAX_MINUTE_SYMBOLS: "80"
           TRADE_DATE: ${{ inputs.trade_date || '' }}
-        run: |
-          set -e
-          python scripts/fetch_daily_snapshots.py
-
-      - name: Build limit stage snapshot
-        env:
-          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-          TRADE_DATE: ${{ inputs.trade_date || '' }}
-        run: |
-          set -e
-          python scripts/build_limit_stage.py
+          FETCH_SCHEDULE: ${{ github.event.schedule || '' }}
+        run: python scripts/guard_close_fetch.py
 
       - name: Commit and push data
         run: |
@@ -110,7 +114,12 @@ jobs:
           for attempt in 1 2 3; do
             echo "Push attempt ${attempt}/3"
             git fetch origin main
-            git rebase -X theirs origin/main
+            # Do not replay an older capture on top of newly published data.
+            if ! git diff --quiet HEAD^ origin/main -- data/raw data/latest; then
+              echo "::error::Snapshots changed concurrently. Re-check the new base instead of overwriting."
+              exit 1
+            fi
+            git rebase origin/main
             if git push origin HEAD:main; then
               exit 0
             fi
