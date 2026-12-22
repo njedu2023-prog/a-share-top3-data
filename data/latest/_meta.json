@@ -1,7 +1,7 @@
 {
-  "requested_trade_date": null,
-  "resolved_trade_date": "20261221",
-  "generated_at_bj": "2026-12-22 02:20:19",
+  "requested_trade_date": "20261222",
+  "resolved_trade_date": "20261222",
+  "generated_at_bj": "2026-12-22 19:12:09",
   "jobs": [
     {
       "key": "limit_list_d",
@@ -9,11 +9,11 @@
       "allow_empty": true,
       "required": false,
       "kwargs": {
-        "trade_date": "20261221",
+        "trade_date": "20261222",
         "fields": "trade_date,ts_code,name,limit_type,close,up_limit,down_limit,open_times,fd_amount,first_time,last_time,limit_times,up_stat,industry,turnover_ratio,amount,float_mv,total_mv"
       },
       "status": "ok",
-      "rows": 127,
+      "rows": 82,
       "error": null
     },
     {
@@ -22,7 +22,7 @@
       "allow_empty": true,
       "required": false,
       "kwargs": {
-        "trade_date": "20261221",
+        "trade_date": "20261222",
         "fields": "trade_date,ts_code,name,open_times,first_time,last_time,fd_amount"
       },
       "status": "ok_empty",
@@ -35,7 +35,7 @@
       "allow_empty": false,
       "required": true,
       "kwargs": {
-        "trade_date": "20261221",
+        "trade_date": "20261222",
         "fields": "ts_code,trade_date,open,high,low,close,pre_close,vol,amount,pct_chg"
       },
       "status": "ok",
@@ -48,7 +48,7 @@
       "allow_empty": false,
       "required": true,
       "kwargs": {
-        "trade_date": "20261221",
+        "trade_date": "20261222",
         "fields": "ts_code,trade_date,up_limit,down_limit"
       },
       "status": "ok",
@@ -61,7 +61,7 @@
       "allow_empty": false,
       "required": true,
       "kwargs": {
-        "trade_date": "20261221",
+        "trade_date": "20261222",
         "fields": "ts_code,trade_date,turnover_rate,turnover_rate_f,volume_ratio,total_mv,float_mv"
       },
       "status": "ok",
@@ -88,12 +88,12 @@
       "allow_empty": true,
       "required": false,
       "kwargs": {
-        "start_date": "20261121",
-        "end_date": "20261221",
+        "start_date": "20261122",
+        "end_date": "20261222",
         "fields": "ts_code,name,start_date,end_date,change_reason"
       },
       "status": "ok",
-      "rows": 26,
+      "rows": 24,
       "error": null
     },
     {
@@ -102,10 +102,10 @@
       "allow_empty": true,
       "required": false,
       "kwargs": {
-        "trade_date": "20261221"
+        "trade_date": "20261222"
       },
       "status": "ok",
-      "rows": 82,
+      "rows": 77,
       "error": null
     },
     {
@@ -114,7 +114,7 @@
       "allow_empty": true,
       "required": false,
       "kwargs": {
-        "trade_date": "20261221"
+        "trade_date": "20261222"
       },
       "status": "ok",
       "rows": 1,
@@ -146,33 +146,33 @@
     },
     "limit_list_d_policy": {
       "policy": "CLOSE_EQ_UP_LIMIT",
-      "trade_date": "20261221",
-      "input_rows": 127,
-      "output_rows": 86,
+      "trade_date": "20261222",
+      "input_rows": 82,
+      "output_rows": 31,
       "used_daily_close": 0,
       "used_stk_limit": 1,
-      "filled_up_limit": 127,
-      "filled_down_limit": 127,
+      "filled_up_limit": 82,
+      "filled_down_limit": 82,
       "warn": ""
     },
     "limit_stage": {
       "source": "limit_list_d.limit_times",
-      "limit_list_rows": 86,
-      "limit_step_rows": 11,
-      "rows": 86,
-      "limit_times_nonnull": 86,
+      "limit_list_rows": 31,
+      "limit_step_rows": 13,
+      "rows": 31,
+      "limit_times_nonnull": 31,
       "missing_reason": ""
     },
     "hot_board_tags": {
       "hot_board_topn": 10,
       "hot_boards": 10,
-      "tagged": 86
+      "tagged": 31
     }
   },
   "limit_step": {
     "ok": true,
     "api_name": "limit_step",
-    "rows": 11,
+    "rows": 13,
     "columns": [
       "trade_date",
       "ts_code",
@@ -205,28 +205,33 @@
     },
     "ok": true,
     "freq": "1min",
-    "wp_pre_candidates": 124,
+    "wp_pre_candidates": 31,
     "selection": {
       "policy": "preserve_legacy_selection_plus_required_limit_list",
       "configured_cap": 80,
       "legacy_selected_count": 80,
-      "required_count": 86,
-      "required_selected": 86,
-      "required_already_in_legacy": 0,
-      "required_added_beyond_cap": 86,
-      "preserved_nonrequired_count": 80,
-      "selected_count": 166
+      "required_count": 31,
+      "required_selected": 31,
+      "required_already_in_legacy": 31,
+      "required_added_beyond_cap": 0,
+      "preserved_nonrequired_count": 49,
+      "selected_count": 80
     },
-    "minute_end": "",
-    "symbols_requested": 166,
-    "symbols_success": 0,
+    "minute_end": "2026-12-22 15:00:00",
+    "symbols_requested": 80,
+    "symbols_success": 80,
     "symbols_failed": 0,
     "errors": [],
-    "skip_reason": "REALTIME_MINUTE_ONLY enabled; trade_date 20261221 is not today 20261222"
+    "fallback_symbol_query_count": 80,
+    "required_symbols_success": 31,
+    "required_symbols_failed": 0,
+    "required_failed_codes": [],
+    "required_coverage_ratio": 1.0,
+    "coverage_status": "complete"
   },
   "intraday_features": {
     "ok": true,
-    "rows": 166,
+    "rows": 80,
     "columns": [
       "ts_code",
       "trade_date",
@@ -258,7 +263,7 @@
   },
   "realtime_snapshot": {
     "ok": true,
-    "rows": 0,
+    "rows": 80,
     "columns": [
       "ts_code",
       "trade_date",
