@@ -238,10 +238,15 @@
     "known_nonfill": false,
     "state": "BLOCKED"
    }
+  },
+  "20261224": {
+   "603360.SH": {
+    "file": true,
+    "known_nonfill": false,
+    "state": "VERIFIED_OPPORTUNITY"
+   }
   }
  },
  "scope": "acquisition only; first observed opportunity can stop further capture, earlier unverified prices stay unknown in settlement",
- "still_tracking": [
-  "603360.SH"
- ]
+ "still_tracking": []
 }
