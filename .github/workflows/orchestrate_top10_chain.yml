@@ -2,11 +2,12 @@ name: Orchestrate A-share Top10 Chain
 
 on:
   schedule:
-    # Mon-Fri 19:10 Beijing (UTC+8) == 11:10 UTC.
-    - cron: "10 11 * * 1-5"
+    # Shanghai: Codex requests at 19:10. Independent fallback and retry.
+    - cron: "17 11 * * 1-5"
+    - cron: "37 12 * * 1-5"
 
   # GitHub scheduled events can be delayed. A late Daily Data Fetch completion
-  # provides a second path into the same idempotent chain after 19:10 Beijing.
+  # provides a second path into the same idempotent chain after 19:17 Beijing.
   workflow_run:
     workflows: ["Daily Data Fetch"]
     types: [completed]
@@ -68,19 +69,26 @@ jobs:
           fi
 
       - name: Run chain orchestrator
+        env:
+          REQUESTED_DATE: ${{ inputs.trade_date }}
+          SLOT: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
           args=()
-          if [ -n "${{ github.event.inputs.trade_date || '' }}" ]; then
+          if [ -n "$REQUESTED_DATE" ]; then
             args+=(--trade-date "${{ github.event.inputs.trade_date }}")
           fi
           if [ "${{ github.event.inputs.skip_calendar || false }}" = "true" ]; then
             args+=(--skip-calendar)
           fi
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
-            args+=(--not-before "19:10")
+            args+=(--not-before "19:17")
           fi
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            args+=(--schedule-slot "19:10")
+            case "$SLOT" in
+              "17 11 * * 1-5") args+=(--schedule-slot "19:17") ;;
+              "37 12 * * 1-5") args+=(--schedule-slot "20:37") ;;
+              *) exit 1 ;;
+            esac
           fi
           python orchestrator/top10_chain_orchestrator.py "${args[@]}"
