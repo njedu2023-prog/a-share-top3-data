@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           args=()
           if [ -n "$REQUESTED_DATE" ]; then
-            args+=(--trade-date "${{ github.event.inputs.trade_date }}")
+            args+=(--trade-date "$REQUESTED_DATE")
           fi
           if [ "${{ github.event.inputs.skip_calendar || false }}" = "true" ]; then
             args+=(--skip-calendar)
