@@ -680,37 +680,19 @@ def wait_decision_dashboard_data(trade_date: str, timeout_s: int = 900) -> None:
 
 
 def chain_outputs_status(trade_date: str) -> Tuple[bool, str, Optional[str]]:
+    """Only the shared Data -> Top10 upstream is active after 2026-12-29.
+
+    DC20 formal/full-pool consumers remain independently supervised. Retired
+    Decision/Premium outputs must neither trigger work nor gate upstream reuse.
+    """
     data_ok, detail = data_outputs_status(trade_date)
     if not data_ok:
         return False, detail, None
-
-    required_urls = (
-        page_url("a-top10", f"outputs/predict_top10_{trade_date}.md"),
-        raw_url(TOP10_REPO, f"outputs/decisio/pred_decisio_{trade_date}.csv"),
-        DECISION_HOME,
-        DECISION_REPORT_INDEX,
-        DECISION_ACTION_PLAN,
-        page_url("top10-decision", f"docs/reports/auction_v3_{trade_date}.html"),
-        page_url("top10-decision", f"docs/reports/premium_{trade_date}.html"),
-    )
-    for url in required_urls:
+    report = page_url("a-top10", f"outputs/predict_top10_{trade_date}.md")
+    for url in (report, raw_url(TOP10_REPO, f"outputs/decisio/pred_decisio_{trade_date}.csv")):
         if not url_ok(url):
-            return False, f"published output is not accessible: {url}", None
-
-    report = decision_report_for_signal(trade_date)
-    if not report:
-        return False, f"decision report is not published for signal_date={trade_date}", None
-    dashboard_ok, dashboard_detail = decision_dashboard_data_status(trade_date)
-    if not dashboard_ok:
-        return False, dashboard_detail, report
-    try:
-        if trade_date not in get_text(AUCTION_HOME):
-            return False, f"auction latest does not contain signal_date={trade_date}", report
-        if trade_date not in get_text(PREMIUM_HOME):
-            return False, f"premium latest does not contain {trade_date}", report
-    except Exception as exc:
-        return False, f"Decision/Premium latest unavailable: {type(exc).__name__}: {exc}", report
-    return True, "all chain outputs are already published", report
+            return False, f"published upstream output is not accessible: {url}", None
+    return True, "shared Data and Top10 outputs are already published; Decision/Premium retired", report
 
 
 def _parse_hhmm(value: str, label: str) -> Tuple[int, int]:
@@ -816,10 +798,6 @@ def main() -> int:
             "- status: `already_complete`",
             f"- detail: {chain_detail}",
             f"- a-top10_report: {A_TOP10_HOME}",
-            f"- decision_report: {DECISION_HOME}",
-            f"- decision_report_md: {existing_report}",
-            f"- decision_v12_report: {AUCTION_HOME}",
-            f"- premium_report: {PREMIUM_HOME}",
             f"- finished_at_utc: `{iso(now_utc())}`",
         ])
         append_summary(summary)
@@ -868,49 +846,11 @@ def main() -> int:
     wait_url(raw_url(TOP10_REPO, f"outputs/decisio/pred_decisio_{trade_date}.csv"), "a-top10 pred csv", 900)
     summary.append(f"- a-top10_report: {A_TOP10_HOME}")
 
-    decision_done = completed_daily_stage(DECISION_REPO, DECISION_WF, token, trade_date)
-    if decision_done:
-        decision_start = parse_time(decision_done["created_at"])
-    else:
-        decision_done, decision_start = execute_workflow(
-            DECISION_REPO, DECISION_WF, token, {"trade_date": trade_date}, "decision", 7200,
-            active_since=day_start_utc,
-        )
-    summary.append(f"- decision: `success` [#{decision_done['run_number']}]({decision_done['html_url']})")
-    followup_since = followup_window_start(decision_done)
-    premium_done, v12_done = wait_decision_followups(
-        token, followup_since, trade_date, 3000
-    )
-    summary.append(f"- decision_v12: `success` [#{v12_done['run_number']}]({v12_done['html_url']})")
-    summary.append(f"- premium: `success` [#{premium_done['run_number']}]({premium_done['html_url']})")
-    decision_pages = wait_pages(DECISION_REPO, token, decision_start, "top10-decision pages", 1200)
-    summary.append(
-        f"- decision_pages: `success` [#{decision_pages['run_number']}]({decision_pages['html_url']})"
-    )
-    wait_url(DECISION_HOME, "decision dashboard", 900)
-    wait_decision_dashboard_data(trade_date, 900)
-    report = decision_report_for_signal(trade_date)
-    if not report:
-        raise ChainError(f"cannot find decision report for signal_date={trade_date}")
-    wait_url(
-        page_url("top10-decision", f"docs/reports/auction_v3_{trade_date}.html"),
-        "decision auction dated",
-        900,
-        contains=trade_date,
-    )
-    wait_url(AUCTION_HOME, "decision auction latest", 900, contains=trade_date)
-    wait_url(
-        page_url("top10-decision", f"docs/reports/premium_{trade_date}.html"),
-        "premium dated",
-        900,
-        contains=trade_date,
-    )
-    wait_url(PREMIUM_HOME, "premium latest", 900, contains=trade_date)
+    # Permanent retirement requested 2026-12-29. Do not dispatch, poll, repair,
+    # or require the retired Decision, V12, or Premium branch.
     summary.extend([
-        f"- decision_report: {DECISION_HOME}",
-        f"- decision_report_md: {report}",
-        f"- decision_v12_report: {AUCTION_HOME}",
-        f"- premium_report: {PREMIUM_HOME}",
+        "- legacy_decision_premium: `retired_by_user_20261229`",
+        "- scope: `shared_data_top10_only`",
         "- status: `success`",
         f"- finished_at_utc: `{iso(now_utc())}`",
     ])
@@ -925,3 +865,4 @@ if __name__ == "__main__":
         log(f"ERROR: {exc}")
         append_summary(["# A-share Top10 Chain Orchestrator", "", "- status: `failed`", "", "```", str(exc), "```"])
         raise SystemExit(1)
+

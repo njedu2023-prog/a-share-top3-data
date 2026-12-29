@@ -254,31 +254,45 @@ def test_dashboard_data_rejects_report_index_exec_date_mismatch(monkeypatch):
     )
 
 
-def test_chain_outputs_accepts_dynamic_dashboard_data_contract(monkeypatch):
-    monkeypatch.setattr(
-        "orchestrator.top10_chain_orchestrator.data_outputs_status",
-        lambda trade_date: (True, "ok"),
-    )
-    monkeypatch.setattr(
-        "orchestrator.top10_chain_orchestrator.url_ok", lambda url: True
-    )
-    monkeypatch.setattr(
-        "orchestrator.top10_chain_orchestrator.decision_report_for_signal",
-        lambda trade_date: "https://example.invalid/decision-report",
-    )
-
-    def fake_get_text(url):
-        if url.endswith("report_index.json"):
-            return '{"latest_report_date": "20260908"}'
-        if url.endswith("action_plan_latest.json"):
-            return '{"signal_date": "20260907", "exec_date": "20260908"}'
-        return "current report 20260907"
-
-    monkeypatch.setattr(
-        "orchestrator.top10_chain_orchestrator.get_text", fake_get_text
-    )
-
+def test_chain_outputs_ignores_retired_decision_and_premium(monkeypatch):
+    observed = []
+    monkeypatch.setattr("orchestrator.top10_chain_orchestrator.data_outputs_status", lambda day: (True, "ok"))
+    monkeypatch.setattr("orchestrator.top10_chain_orchestrator.url_ok", lambda url: observed.append(url) or True)
+    monkeypatch.setattr("orchestrator.top10_chain_orchestrator.decision_report_for_signal", lambda day: pytest.fail("retired branch queried"))
+    monkeypatch.setattr("orchestrator.top10_chain_orchestrator.decision_dashboard_data_status", lambda day: pytest.fail("retired branch queried"))
     ok, detail, report = chain_outputs_status("20260907")
-    assert ok
-    assert detail == "all chain outputs are already published"
-    assert report == "https://example.invalid/decision-report"
+    assert ok and "Decision/Premium retired" in detail
+    assert report.endswith("a-top10/outputs/predict_top10_20260907.md")
+    assert len(observed) == 2 and all("top10-decision" not in url for url in observed)
+
+
+@pytest.mark.parametrize("data_ready,urls_ready", [(False, True), (True, False)])
+def test_shared_upstream_missing_is_still_not_complete(monkeypatch, data_ready, urls_ready):
+    monkeypatch.setattr("orchestrator.top10_chain_orchestrator.data_outputs_status", lambda day: (data_ready, "missing data"))
+    monkeypatch.setattr("orchestrator.top10_chain_orchestrator.url_ok", lambda url: urls_ready)
+    assert not chain_outputs_status("20261229")[0]
+
+
+@pytest.mark.parametrize("already_complete", [False, True])
+def test_main_never_dispatches_or_waits_for_retired_branch(monkeypatch, already_complete):
+    from orchestrator import top10_chain_orchestrator as m
+    monkeypatch.setenv("ORCHESTRATOR_TOKEN", "test-only")
+    monkeypatch.setattr(m.sys, "argv", ["orchestrator", "--trade-date", "20261229"])
+    monkeypatch.setattr(m, "is_trade_day", lambda *a: True)
+    monkeypatch.setattr(m, "chain_outputs_status", lambda day: (already_complete, "shared upstream", None))
+    monkeypatch.setattr(m, "data_outputs_status", lambda day: (False, "missing"))
+    calls = []
+    run = {"run_number": 1, "created_at": "2026-12-29T11:00:00Z", "html_url": "https://example.invalid/run"}
+    def execute(repo, workflow, *a, **kw):
+        assert repo in (m.DATA_REPO, m.TOP10_REPO)
+        calls.append(repo)
+        return run, m.parse_time(run["created_at"])
+    monkeypatch.setattr(m, "execute_workflow", execute)
+    monkeypatch.setattr(m, "completed_daily_stage", lambda repo, *a: None if repo == m.TOP10_REPO else pytest.fail("retired stage queried"))
+    monkeypatch.setattr(m, "wait_data_outputs", lambda *a: None)
+    monkeypatch.setattr(m, "wait_pages", lambda repo, *a: run if repo == m.TOP10_REPO else pytest.fail("retired Pages queried"))
+    monkeypatch.setattr(m, "wait_url", lambda url, *a, **kw: pytest.fail("retired URL queried") if "top10-decision" in url else None)
+    monkeypatch.setattr(m, "wait_decision_followups", lambda *a: pytest.fail("retired branch resumed"))
+    monkeypatch.setattr(m, "append_summary", lambda *a: None)
+    assert m.main() == 0
+    assert calls == ([] if already_complete else [m.DATA_REPO, m.TOP10_REPO])
