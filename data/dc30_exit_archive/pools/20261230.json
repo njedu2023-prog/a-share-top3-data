@@ -1,0 +1,55 @@
+{
+ "D": "20261230",
+ "T": "20261231",
+ "U": "20270104",
+ "captured_at": "2026-12-30T19:13:37+08:00",
+ "codes": [
+  "000020.SZ",
+  "000151.SZ",
+  "000688.SZ",
+  "000695.SZ",
+  "000717.SZ",
+  "000839.SZ",
+  "001257.SZ",
+  "001306.SZ",
+  "002105.SZ",
+  "002116.SZ",
+  "002221.SZ",
+  "002378.SZ",
+  "002474.SZ",
+  "002482.SZ",
+  "002543.SZ",
+  "002805.SZ",
+  "002812.SZ",
+  "002972.SZ",
+  "600241.SH",
+  "600654.SH",
+  "600850.SH",
+  "600881.SH",
+  "601068.SH",
+  "601106.SH",
+  "603026.SH",
+  "603103.SH",
+  "603458.SH",
+  "603876.SH",
+  "603906.SH",
+  "605318.SH",
+  "605366.SH"
+ ],
+ "complete": true,
+ "input_hashes": {
+  "20261229": {
+   "daily": "7f90952b04590c4a8fcffccf5ed852bb339d5e0eb1312ecb6d7d2056e5af9bbf",
+   "stk_limit": "597802cf918d7c4f468a56db211ba511bee1f6b9fe1a25c3768b2916fad92f15"
+  },
+  "20261230": {
+   "daily": "3406ef84970218a9aaaa6b14c216b5a7c7fa209771c7b6ea3145f1a2611e9224",
+   "stk_limit": "32cd5c35ddc13adfddff4cc78800848c6caa99944c1e95fa49971f9632c6e55d",
+   "stock_basic": "fd669be6825b374284e6692e99a3089c612df9ef605ac6c982a42b5a88bbdb22"
+  }
+ },
+ "rule_commit": "72cff92c6153a99ab403efb842ab7cd945ccb4d0",
+ "source_main_sha": "f9959e7e87b9c0fc61dcab7823b666b7668059bb",
+ "timing": "PRE_ENTRY",
+ "unresolved": []
+}
